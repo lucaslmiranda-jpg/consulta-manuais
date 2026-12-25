@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manuais">
+<meta name="theme-color" content="#12304f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<title>Consulta rápida · Manuais</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{font:16px/1.4 -apple-system,"Segoe UI",system-ui,sans-serif;color:#16202b;background:#f3f5f8;
+  display:flex;flex-direction:column;height:100dvh}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit}
+button{border:0;border-radius:10px;background:#24507f;color:#fff;padding:10px 14px}
+button{touch-action:manipulation}
+button:active{opacity:.7}
+body,.tela{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+body{background:#12304f}
+.tela{background:#12304f}
+#folha,#gcorpo{background:#f3f5f8}
+header{background:#12304f;color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
+  display:flex;gap:8px;align-items:center}
+#q{flex:1;min-width:0;font-size:17px;padding:10px 12px;border:0;border-radius:10px;outline:0;
+  background:#fff;color:#16202b;-webkit-appearance:none}
+#abrirGaveta{background:#24507f;padding:10px 13px;font-size:18px;line-height:1}
+#faixa{background:#12304f;padding:0 10px 8px}
+#filtro{width:100%;padding:8px 10px;border:0;border-radius:10px;background:#1d426b;color:#fff;font-size:14px}
+#lista{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;
+  padding-bottom:env(safe-area-inset-bottom)}
+#info{padding:7px 12px;font-size:13px;color:#5b6876;border-bottom:1px solid #e6eaef;
+  position:sticky;top:0;background:#fff}
+.r{padding:11px 12px;border-bottom:1px solid #eef1f4}
+.r:active{background:#e4effb}
+.r .t{font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.r .t span:first-child{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.r .t span:last-child{white-space:nowrap;color:#24507f}
+.r .p{font-size:12px;color:#7a8794}
+.r .s{font-size:14px;color:#33414f;margin-top:3px}
+mark{background:#ffe066;color:inherit;border-radius:2px}
+.vazio{color:#7a8794;padding:36px 22px;text-align:center}
+.tela{position:fixed;inset:0;background:#f3f5f8;display:flex;flex-direction:column;z-index:5}
+.barra{background:#12304f;color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;
+  display:flex;gap:6px;align-items:center}
+.barra button{padding:9px 12px;white-space:nowrap}
+.barra .meio{flex:1;min-width:0;text-align:center;font-size:13px;line-height:1.25}
+.barra .meio b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#folha{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;text-align:center}
+#folha canvas{background:#fff;box-shadow:0 1px 6px #0003}
+#rodape{background:#fff;border-top:1px solid #d5dbe3;display:flex;gap:8px;justify-content:space-between;
+  padding:8px 10px calc(env(safe-area-inset-bottom) + 8px)}
+#rodape button{flex:1;font-size:18px;padding:10px 0}
+#rodape .z{flex:.6;background:#6b7c8f}
+#gcorpo{flex:1;overflow:auto;padding:14px 14px calc(env(safe-area-inset-bottom) + 20px)}
+#gcorpo h3{margin:18px 0 6px;font-size:13px;color:#5b6876;text-transform:uppercase;letter-spacing:.04em}
+.d{background:#fff;padding:10px 12px;border-radius:10px;margin-bottom:6px;font-size:14px;
+  display:flex;justify-content:space-between;gap:10px}
+.d span:first-child,.r .t span:first-child{min-width:0;overflow-wrap:anywhere}
+.d span:last-child{color:#7a8794;white-space:nowrap}
+#gcorpo button{width:100%;margin-top:10px;font-size:16px;padding:13px}
+#andamento{margin-top:12px;font-size:14px;color:#6b5200;background:#fff6d6;padding:10px 12px;border-radius:10px}
+.nota{font-size:13px;color:#5b6876;margin-top:10px}
+#instalar{background:#fff6d6;color:#6b5200;padding:12px;border-radius:10px;font-size:14px;margin-bottom:10px}
+#pronto{font-size:13px;margin-top:10px;padding:8px 12px;border-radius:10px;background:#e7f4ea;color:#1d5c2c}
+#pronto.nao{background:#fde8e6;color:#8a1f14}
+</style></head><body>
+
+<header>
+  <input id="q" type="search" placeholder="Palavra, sigla, número do item…" autocomplete="off"
+         autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <button id="abrirGaveta" aria-label="Documentos">☰</button>
+</header>
+<div id="faixa"><select id="filtro"></select></div>
+<div id="lista"></div>
+
+<section id="visor" class="tela" hidden>
+  <div class="barra">
+    <button id="voltar">‹ Voltar</button>
+    <div class="meio"><b id="vtitulo"></b><span id="vpag"></span></div>
+  </div>
+  <div id="folha"></div>
+  <div id="rodape">
+    <button id="ant">◀</button>
+    <button id="menos" class="z">−</button>
+    <button id="mais" class="z">+</button>
+    <button id="prox">▶</button>
+  </div>
+</section>
+
+<section id="gaveta" class="tela" hidden>
+  <div class="barra">
+    <button id="fecharGaveta">‹ Voltar</button>
+    <div class="meio"><b>Documentos</b></div>
+  </div>
+  <div id="gcorpo">
+    <div id="instalar" hidden><b>Primeiro instale o aplicativo:</b> toque em Compartilhar (o quadrado com a seta) e em <b>Adicionar à Tela de Início</b>. Depois abra pelo ícone novo e importe os manuais por lá. O que for importado aqui no Safari não aparece no ícone.</div>
+    <div id="resumo"></div>
+    <button id="doPC" hidden>Baixar os manuais deste computador</button>
+    <button id="importar">Importar pacote de manuais</button>
+    <input id="arquivo" type="file" hidden>
+    <div id="andamento" hidden></div>
+    <div id="pronto" hidden></div>
+    <div class="nota">Os manuais ficam guardados dentro deste aparelho. Depois de importar, a consulta funciona sem internet.</div>
+    <div id="docs"></div>
+  </div>
+</section>
+
+<script src="pdfjs/pdf.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// ---------------------------------------------------------------- guarda-volumes (IndexedDB)
+let db;
+function abrirDB(){
+  return new Promise((ok, er) => {
+    const r = indexedDB.open('manuais', 1);
+    r.onupgradeneeded = () => { for (const s of ['meta', 'texto', 'pdf']) r.result.createObjectStore(s); };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => er(r.error);
+  });
+}
+function tx1(loja, modo, fn){
+  return new Promise((ok, er) => {
+    let t, rq;
+    try { t = db.transaction(loja, modo); rq = fn(t.objectStore(loja)); } catch (e) { return er(e); }
+    t.oncomplete = () => ok(rq && rq.result);
+    t.onerror = t.onabort = () => er(t.error || new Error('falha ao guardar'));
+  });
+}
+// o iPhone derruba a ligação com o guarda-volumes quando o app fica parado: religa e tenta de novo
+async function tx(loja, modo, fn){
+  try { return await tx1(loja, modo, fn); }
+  catch (e) {
+    if (e && e.name === 'QuotaExceededError') throw new Error('faltou espaço no aparelho');
+    try { db.close(); } catch (x) {}
+    db = await abrirDB();
+    return tx1(loja, modo, fn);
+  }
+}
+const pegar = (s, k) => tx(s, 'readonly', o => o.get(k));
+const guardar = (s, k, v) => tx(s, 'readwrite', o => o.put(v, k));
+const apagar = (s, k) => tx(s, 'readwrite', o => o.delete(k));
+const chaves = s => tx(s, 'readonly', o => o.getAllKeys());
+
+// ---------------------------------------------------------------- carga do índice
+let INFO = null, PAG = [], INCOMPLETO = false;
+async function carregar(){
+  INCOMPLETO = !!(await pegar('meta', 'importando'));
+  INFO = INCOMPLETO ? null : (await pegar('meta', 'info') || null);
+  PAG = [];
+  if (INFO) for (const [i, d] of INFO.docs.entries()){
+    const t = await pegar('texto', d.id) || [];
+    t.forEach((s, k) => PAG.push({d: i, p: k + 1, t: s, n: norm(s),
+      indice: (s.match(/(\.\s?){6,}/g) || []).length > 6}));
+  }
+  const f = $('filtro');
+  f.innerHTML = '<option value="">Todos os documentos</option>';
+  if (INFO){
+    for (const p of [...new Set(INFO.docs.map(d => d.pasta).filter(Boolean))])
+      f.add(new Option('Pasta ' + p + ' (tudo)', 'p:' + p));
+    INFO.docs.forEach((d, i) => f.add(new Option((d.pasta ? d.pasta + ' / ' : '') + d.nome, 'd:' + i)));
+  }
+  pintarGaveta();
+  buscar();
+}
+
+// ---------------------------------------------------------------- busca
+function pedacos(q){
+  const out = [], re = /"([^"]*)"|(\S+)/g; let m;
+  while ((m = re.exec(q))){ const w = norm(m[1] || m[2] || '').match(/[a-z0-9]+/g); if (w) out.push(w); }
+  return out;
+}
+// palavra solta com 3+ letras acha também o que começa com ela (pouso -> pousos)
+const fonte = w => '(^|[^a-z0-9])' + w.join('[^a-z0-9]+') +
+  (w.length === 1 && w[0].length >= 3 ? '[a-z0-9]*' : '(?![a-z0-9])');
+// o que pintar de amarelo: cada pedaço inteiro (3.2.1 pinta só "3.2.1", não todo "3" da página);
+// palavrinhas soltas ("de", "a") ficam de fora
+function paraPintar(ps){
+  const bons = ps.filter(w => w.length > 1 || w[0].length >= 3 || /^\d+$/.test(w[0]));
+  return (bons.length ? bons : ps).map(w => new RegExp(fonte(w), 'g'));
+}
+
+function procurar(q){
+  const ps = pedacos(q);
+  if (!ps.length) return null;
+  const res = ps.map(w => new RegExp(fonte(w), 'g'));
+  const todas = ps.flat();
+  const frase = todas.length > 1 ? new RegExp('(^|[^a-z0-9])' + todas.join('[^a-z0-9]+')) : null;
+  const f = $('filtro').value;
+  const linhas = [];
+  for (const pg of PAG){
+    if (f){
+      if (f[0] === 'd' && pg.d !== +f.slice(2)) continue;
+      if (f[0] === 'p' && INFO.docs[pg.d].pasta !== f.slice(2)) continue;
+    }
+    let achou = 0, pontos = 0, pos = -1;
+    for (const r of res){
+      r.lastIndex = 0; let c = 0, m, pri = -1;
+      while (c < 40 && (m = r.exec(pg.n))){ if (pri < 0) pri = m.index + m[1].length; c++; }
+      if (c){ achou++; pontos += 1 + Math.log(c); if (pri < 300) pontos += .5; if (pos < 0) pos = pri; }
+    }
+    if (!achou) continue;
+    if (frase){ const m = frase.exec(pg.n); if (m){ pontos += 3; pos = m.index + m[1].length; } }
+    pontos /= 1 + Math.log(1 + pg.n.length / 1500);
+    if (pg.indice) pontos *= .4;   // página de sumário vale menos
+    linhas.push({pg, achou, pontos, pos});
+  }
+  const completas = linhas.filter(l => l.achou === res.length);
+  const usar = completas.length ? completas : linhas;
+  usar.sort((a, b) => b.pontos - a.pontos);
+  return {total: usar.length, modo: completas.length ? 'todas' : 'qualquer', itens: usar.slice(0, 80), ps};
+}
+
+function trecho(pg, pos, marc){
+  const a = Math.max(0, pos - 70), b = Math.min(pg.t.length, pos + 170);
+  const n = pg.n.slice(a, b), t = pg.t.slice(a, b), faixas = [];
+  for (const r of marc){
+    r.lastIndex = 0; let m;
+    while ((m = r.exec(n))){
+      const i = m.index + m[1].length, j = m.index + m[0].length;
+      if (j > i) faixas.push([i, j]); else r.lastIndex++;
+    }
+  }
+  faixas.sort((x, y) => x[0] - y[0]);
+  let h = '', c = 0;
+  for (const [i, j] of faixas){
+    if (i < c) continue;
+    h += esc(t.slice(c, i)) + '<mark>' + esc(t.slice(i, j)) + '</mark>'; c = j;
+  }
+  return (a ? '… ' : '') + h + esc(t.slice(c)) + (b < pg.t.length ? ' …' : '');
+}
+
+let ULT = null, espera = null;
+function buscar(){
+  const L = $('lista'), q = $('q').value.trim();
+  if (INCOMPLETO){
+    L.innerHTML = '<div class="vazio"><b>A última importação não terminou.</b><br><br>Toque em <b>☰</b> e importe o pacote de novo.</div>';
+    return;
+  }
+  if (!INFO){
+    L.innerHTML = '<div class="vazio">Ainda não há manuais neste aparelho.<br><br>Toque em <b>☰</b> e depois em <b>Importar pacote de manuais</b>.</div>';
+    return;
+  }
+  if (!q){
+    L.innerHTML = '<div class="vazio"><b>' + INFO.docs.length + '</b> documentos, <b>' + PAG.length +
+      '</b> páginas prontas para consulta.<br><br>Digite a dúvida acima.</div>';
+    ULT = null; return;
+  }
+  const r = procurar(q); ULT = r;
+  if (!r || !r.total){ L.innerHTML = '<div id="info">Nada encontrado. Tente outra palavra ou menos palavras.</div>'; return; }
+  const marc = paraPintar(r.ps);
+  let h = '<div id="info">' + r.total + ' página(s)' + (r.total > r.itens.length ? ', mostrando as ' + r.itens.length + ' melhores' : '') +
+    (r.modo === 'qualquer' ? ' — nenhuma tem todas as palavras; mostrando as que têm alguma' : '') + '</div>';
+  r.itens.forEach((l, i) => {
+    const d = INFO.docs[l.pg.d];
+    h += '<div class="r" data-i="' + i + '"><div class="t"><span>' + esc(d.nome) + '</span><span>pág. ' + l.pg.p +
+      '</span></div>' + (d.pasta ? '<div class="p">' + esc(d.pasta) + '</div>' : '') +
+      '<div class="s">' + trecho(l.pg, l.pos, marc) + '</div></div>';
+  });
+  L.innerHTML = h; L.scrollTop = 0;
+}
+$('q').addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(buscar, 130); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') $('q').blur(); });
+$('filtro').addEventListener('change', buscar);
+$('lista').addEventListener('click', e => {
+  const r = e.target.closest('.r'); if (!r || !ULT) return;
+  const l = ULT.itens[+r.dataset.i];
+  abrirVisor(l.pg.d, l.pg.p, paraPintar(ULT.ps));
+});
+
+// ---------------------------------------------------------------- visor da página (pdf.js)
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs/pdf.worker.min.js';
+const V = {doc: -1, p: 1, z: 1, pdf: null, pdfDoc: -1, tarefa: null, vez: 0, marc: []};
+const ZOOMS = [1, 1.5, 2, 3];
+// o iPhone tem um teto de memória para telas de desenho: devolve a que não serve mais
+const soltar = c => { if (c && c.tagName === 'CANVAS') c.width = c.height = 0; };
+
+function abrirVisor(d, p, marc){
+  V.doc = d; V.p = p; V.z = 1; V.marc = marc || [];
+  $('folha').innerHTML = ''; $('visor').hidden = false;
+  desenhar(true);
+}
+async function desenhar(irParaMarca){
+  const vez = ++V.vez, info = INFO.docs[V.doc], folha = $('folha');
+  let c = null;
+  $('vtitulo').textContent = info.nome;
+  $('vpag').textContent = 'página ' + V.p + ' de ' + info.paginas + ' · abrindo…';
+  try {
+    if (V.pdfDoc !== V.doc){
+      if (V.pdf) try { V.pdf.destroy(); } catch (e) {}
+      V.pdf = null; V.pdfDoc = -1;
+      const buf = await pegar('pdf', info.id);
+      if (vez !== V.vez) return;
+      if (!buf) throw new Error('arquivo não está no aparelho');
+      const pdf = await pdfjsLib.getDocument({data: new Uint8Array(buf), isEvalSupported: false}).promise;
+      if (vez !== V.vez){ pdf.destroy(); return; }
+      V.pdf = pdf; V.pdfDoc = V.doc;
+    }
+    const page = await V.pdf.getPage(V.p);
+    if (vez !== V.vez) return;
+    const v1 = page.getViewport({scale: 1});
+    const css = (folha.clientWidth - 16) * V.z;
+    let k = css / v1.width * Math.min(window.devicePixelRatio || 1, 3);
+    const area = v1.width * k * v1.height * k, teto = 12e6;   // limite de tela do iPhone
+    if (area > teto) k *= Math.sqrt(teto / area);
+    const vp = page.getViewport({scale: k});
+    c = document.createElement('canvas');
+    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height); c.style.width = css + 'px';
+    const ctx = c.getContext('2d');
+    if (!ctx) throw new Error('memória cheia: feche o aplicativo e abra de novo');
+    if (V.tarefa) try { V.tarefa.cancel(); } catch (e) {}
+    V.tarefa = page.render({canvasContext: ctx, viewport: vp});
+    await V.tarefa.promise;
+    if (vez !== V.vez){ soltar(c); return; }
+    let topo = -1;
+    if (V.marc.length){
+      const tc = await page.getTextContent();
+      if (vez !== V.vez){ soltar(c); return; }
+      ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#ffe066';
+      for (const it of tc.items){
+        if (!it.str) continue;
+        const n = norm(it.str), L = n.length || 1;
+        for (const r of V.marc){
+          r.lastIndex = 0; let m;
+          while ((m = r.exec(n))){
+            const a = m.index + m[1].length, b = m.index + m[0].length;
+            if (b <= a){ r.lastIndex++; continue; }
+            const t = pdfjsLib.Util.transform(vp.transform, it.transform);
+            const h = Math.hypot(t[2], t[3]) || 10, w = it.width * vp.scale;
+            const y = t[5] - h * .88;
+            ctx.fillRect(t[4] + w * a / L, y, w * (b - a) / L, h * 1.1);
+            if (topo < 0 || y < topo) topo = y;
+          }
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    const velho = folha.firstElementChild;
+    folha.replaceChildren(c);
+    soltar(velho);
+    const fator = css / c.width;
+    folha.scrollLeft = 0;
+    folha.scrollTop = irParaMarca && topo > 0 ? Math.max(0, topo * fator - 90) : 0;
+    $('vpag').textContent = 'página ' + V.p + ' de ' + info.paginas;
+  } catch (e) {
+    if (c && c.parentNode !== folha) soltar(c);
+    if (e && e.name === 'RenderingCancelledException') return;
+    if (vez === V.vez) folha.innerHTML = '<div class="vazio">Não consegui abrir esta página.<br>' + esc(String(e && e.message || e)) + '</div>';
+  }
+}
+function virar(n){
+  const p = V.p + n;
+  if (p >= 1 && p <= INFO.docs[V.doc].paginas){ V.p = p; desenhar(true); }
+}
+function zoom(n){
+  const i = Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(V.z) + n));
+  if (ZOOMS[i] !== V.z){ V.z = ZOOMS[i]; desenhar(false); }
+}
+$('ant').onclick = () => virar(-1);
+$('prox').onclick = () => virar(1);
+$('menos').onclick = () => zoom(-1);
+$('mais').onclick = () => zoom(1);
+$('voltar').onclick = () => {
+  $('visor').hidden = true; V.vez++;
+  const c = $('folha').firstElementChild; $('folha').innerHTML = ''; soltar(c);
+};
+// arrastar o dedo para o lado vira a página (só sem zoom)
+let toque = null;
+$('folha').addEventListener('touchstart', e => { toque = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive: true});
+$('folha').addEventListener('touchend', e => {
+  if (!toque || V.z !== 1) return;
+  if (window.visualViewport && visualViewport.scale > 1.01){ toque = null; return; }   // ampliado com dois dedos
+  const dx = e.changedTouches[0].clientX - toque[0], dy = e.changedTouches[0].clientY - toque[1];
+  if (Math.abs(dx) > 70 && Math.abs(dy) < 45) virar(dx < 0 ? 1 : -1);
+  toque = null;
+}, {passive: true});
+
+// ---------------------------------------------------------------- documentos e importação
+function pintarGaveta(){
+  if (!INFO){
+    $('resumo').innerHTML = '<div class="vazio">' + (INCOMPLETO ? 'A última importação não terminou. Importe o pacote de novo.' : 'Nenhum manual guardado ainda.') + '</div>';
+    $('docs').innerHTML = ''; return;
+  }
+  const mb = INFO.docs.reduce((s, d) => s + d.tamanho, 0) / 1048576;
+  const quando = esc(new Date(INFO.gerado).toLocaleDateString('pt-BR'));
+  $('resumo').innerHTML = '<div class="d"><span><b>' + INFO.docs.length + '</b> documentos · <b>' + PAG.length +
+    '</b> páginas · ' + mb.toFixed(0) + ' MB</span><span>pacote de ' + quando + '</span></div>';
+  let h = '', pasta = null;
+  INFO.docs.forEach((d, i) => {
+    if (d.pasta !== pasta){ pasta = d.pasta; h += '<h3>' + esc(pasta || 'Sem pasta') + '</h3>'; }
+    h += '<div class="d" data-i="' + i + '"><span>' + esc(d.nome) + '</span><span>' + d.paginas + ' pág.</span></div>';
+  });
+  $('docs').innerHTML = h;
+}
+$('abrirGaveta').onclick = () => { $('gaveta').hidden = false; };
+$('fecharGaveta').onclick = () => { $('gaveta').hidden = true; };
+$('docs').addEventListener('click', e => {
+  const d = e.target.closest('.d'); if (!d) return;
+  $('gaveta').hidden = true;
+  abrirVisor(+d.dataset.i, 1, []);
+});
+const aviso = t => { $('andamento').hidden = !t; $('andamento').textContent = t || ''; };
+
+async function importar(arq){
+  try {
+    aviso('Lendo o pacote…');
+    const cab = await arq.slice(0, 12).arrayBuffer();
+    if (new TextDecoder().decode(cab.slice(0, 8)) !== 'MANUAIS1') throw new Error('este arquivo não é um pacote de manuais');
+    const tam = new DataView(cab).getUint32(8, true), base = 12 + tam;
+    const head = JSON.parse(await arq.slice(12, base).text());
+    // não confia no que vem escrito no pacote: número é número, texto é texto
+    const inteiro = v => { const n = Number(v); if (!Number.isSafeInteger(n) || n < 0) throw new Error('pacote com defeito'); return n; };
+    head.gerado = String(head.gerado || '');
+    head.docs = (Array.isArray(head.docs) ? head.docs : []).map(d => ({
+      id: inteiro(d.id), nome: String(d.nome || ''), pasta: String(d.pasta || ''),
+      paginas: inteiro(d.paginas), tamanho: inteiro(d.tamanho), offset: inteiro(d.offset)}));
+    head.textos = {offset: inteiro(head.textos && head.textos.offset), tamanho: inteiro(head.textos && head.textos.tamanho)};
+    if (!head.docs.length) throw new Error('pacote vazio');
+    const tx0 = base + head.textos.offset;
+    const textos = JSON.parse(await arq.slice(tx0, tx0 + head.textos.tamanho).text());
+    if (navigator.storage && navigator.storage.persist) try { await navigator.storage.persist(); } catch (e) {}
+    await guardar('meta', 'importando', true);   // se parar no meio, o app avisa em vez de mostrar coisa misturada
+    let n = 0;
+    for (const d of head.docs){
+      aviso('Guardando ' + (++n) + ' de ' + head.docs.length + ': ' + d.nome);
+      const buf = await arq.slice(base + d.offset, base + d.offset + d.tamanho).arrayBuffer();
+      if (buf.byteLength !== d.tamanho) throw new Error('pacote incompleto (baixe de novo)');
+      await guardar('pdf', d.id, buf);
+      const t = textos[d.id];
+      await guardar('texto', d.id, Array.isArray(t) ? t.map(String) : []);
+    }
+    const valem = new Set(head.docs.map(d => d.id));
+    for (const k of await chaves('pdf')) if (!valem.has(k)){ await apagar('pdf', k); await apagar('texto', k); }
+    await guardar('meta', 'info', {gerado: head.gerado, docs: head.docs});
+    await apagar('meta', 'importando');
+    if (V.pdf) try { V.pdf.destroy(); } catch (e) {}
+    V.pdf = null; V.pdfDoc = -1;
+    await carregar();
+    aviso('Pronto: ' + head.docs.length + ' documentos guardados neste aparelho.');
+  } catch (e) {
+    aviso('Não deu certo: ' + (e && e.message || e));
+  }
+}
+$('importar').onclick = () => $('arquivo').click();
+$('arquivo').onchange = e => { const a = e.target.files[0]; e.target.value = ''; if (a) importar(a); };
+$('doPC').onclick = async () => {
+  try {
+    aviso('Baixando do computador… (pode levar um minuto)');
+    const r = await fetch('../pacote', {cache: 'no-store'});
+    if (!r.ok) throw new Error('o computador não respondeu');
+    await importar(await r.blob());
+  } catch (e) { aviso('Não deu certo: ' + (e && e.message || e)); }
+};
+
+// ---------------------------------------------------------------- partida
+const noIcone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (ehIOS && !noIcone){ $('instalar').hidden = false; $('gaveta').hidden = false; }
+
+// diz, com todas as letras, se o aplicativo já abre sem internet
+async function conferirCasca(){
+  const p = $('pronto');
+  if (!('serviceWorker' in navigator) || !window.caches){
+    p.hidden = false; p.className = 'nao';
+    p.textContent = 'Este navegador não guarda o aplicativo para uso sem internet.'; return;
+  }
+  try {
+    await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    for (let i = 0; i < 20; i++){
+      if (await caches.match('pdfjs/pdf.worker.min.js') && await caches.match('index.html')){
+        p.hidden = false; p.className = ''; p.textContent = '✓ Aplicativo pronto para abrir sem internet.'; return;
+      }
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    throw new Error('incompleto');
+  } catch (e) {
+    p.hidden = false; p.className = 'nao';
+    p.textContent = 'Ainda NÃO está pronto para uso sem internet. Abra o aplicativo de novo com internet boa.';
+  }
+}
+
+(async () => {
+  conferirCasca();
+  try {
+    db = await abrirDB();
+    await carregar();
+  } catch (e) {
+    $('lista').innerHTML = '<div class="vazio">Não consegui abrir o guarda-volumes deste aparelho.<br>Feche o aplicativo e abra de novo.<br><br>' + esc(String(e && e.message || e)) + '</div>';
+    return;
+  }
+  // quando a tela vem do próprio computador, oferece baixar direto dele
+  if (location.pathname.includes('/app/'))
+    fetch('../pacote', {method: 'HEAD', cache: 'no-store'}).then(r => { if (r.ok) $('doPC').hidden = false; }).catch(() => {});
+})();
+</script>
+</body></html>
